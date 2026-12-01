@@ -198,6 +198,36 @@ export function getStore(): GalleryStore {
   return store;
 }
 
+/**
+ * 연결 상태 점검 (값은 절대 돌려주지 않고 '있다/없다 · 된다/안 된다'만).
+ * 배포 뒤 /api/status 로 DB · 사진 폴더가 실제로 붙었는지 확인할 때 씁니다.
+ */
+export async function checkHealth() {
+  const kind = storeKind();
+  const result = {
+    storage: kind,
+    table: "skipped" as "ok" | "error" | "skipped",
+    bucket: "skipped" as "ok" | "error" | "skipped",
+    approved: null as number | null,
+    error: null as string | null,
+  };
+  try {
+    const items = await getStore().list("approved", 200);
+    result.approved = items.length;
+    result.table = "ok";
+  } catch (e) {
+    result.table = "error";
+    result.error = e instanceof Error ? e.message.slice(0, 120) : "표를 읽지 못했어요";
+  }
+  if (kind === "supabase") {
+    const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+    const { error } = await sb.storage.getBucket(BUCKET);
+    result.bucket = error ? "error" : "ok";
+    if (error && !result.error) result.error = error.message.slice(0, 120);
+  }
+  return result;
+}
+
 export function storeKind(): "supabase" | "local" {
   return process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? "supabase" : "local";
 }
