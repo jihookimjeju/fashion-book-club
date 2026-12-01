@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
+/*
+ * 제목 글꼴: 문래러 (상상토끼, 눈누 · 상업용 무료, 웹사이트 · 임베딩 사용 가능, 파일 수정 · 복제 · 재배포 금지)
+ *   https://noonnu.cc/font_page/862 — 그래서 파일을 저장소에 넣지 않고 CDN 으로 불러옵니다.
+ * 본문 글꼴: Noto Sans KR (layout.tsx, 읽기 편한 글꼴)
+ * 로고 '패션독서모임'은 글꼴이 아니라 활동지 손글씨 그림입니다 (components/Lettering.tsx).
+ */
+@font-face {
+  font-family: "Munrae";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2202@1.0/SangSangMullaelerOTF.woff") format("woff");
+  font-weight: normal;
+  font-display: swap;
+  /* 문래러는 같은 크기에서 글자가 작게 그려져서 조금 키웁니다 */
+  size-adjust: 112%;
+}
+
+/* 디자인 토큰은 여기 한 곳에서만 정의합니다. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --heading-family: "Munrae", var(--font-body), cursive;
+  --text-family: var(--font-body), system-ui, sans-serif;
+  --lime: #c4f25a;
+  --blue: #2f5bff;
+  --coral: #ff8a65;
+  --ink: #161616;
+  --paper: #fffdf5;
+  --radius: 22px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-lime: var(--lime);
+  --color-blue: var(--blue);
+  --color-coral: var(--coral);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --font-sans: var(--text-family);
+  --font-display: var(--heading-family);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text-family);
+  word-break: keep-all;
+}
+
+/* 옷을 갈아입을 때 살짝 튀어나오듯 */
+@keyframes dress-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dress-in {
+  animation: dress-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+/* 띠 배너 글씨가 흘러가게 */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dress-in,
+  .marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
