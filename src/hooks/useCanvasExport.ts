@@ -64,5 +64,8 @@ export function useCanvasExport(fileName: string, shareText: string) {
     }
   }, [fileName, shareText]);
 
-  return { status, url, fileName, make, share };
+  /** 마지막으로 만든 그림 (갤러리 저장용) */
+  const blob = useCallback(async () => blobRef.current, []);
+
+  return { status, url, fileName, make, share, blob };
 }

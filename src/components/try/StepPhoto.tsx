@@ -21,7 +21,7 @@ export default function StepPhoto({ photo, status, onChoose, onClear, onNext }: 
 
       <div className="mt-5 flex flex-wrap gap-2">
         {/* capture: 휴대폰에서는 뒤쪽 카메라를 바로 엽니다 */}
-        <label className="cursor-pointer rounded-full bg-ink px-5 py-3 font-bold text-lime hover:opacity-90">
+        <label className="cursor-pointer rounded-full bg-ink px-5 py-3 font-bold text-yellow hover:opacity-90">
           카메라로 찍기
           <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onChoose(e.target.files?.[0])} />
         </label>
@@ -43,7 +43,7 @@ export default function StepPhoto({ photo, status, onChoose, onClear, onNext }: 
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" onClick={onNext} className="rounded-full bg-blue px-5 py-2 font-bold text-white">
+            <button type="button" onClick={onNext} className="rounded-full bg-ink px-5 py-2 font-bold text-yellow">
               다음: 책 읽기 →
             </button>
             <button type="button" onClick={onClear} className="rounded-full border-2 border-ink bg-white px-4 py-2 text-sm font-bold">

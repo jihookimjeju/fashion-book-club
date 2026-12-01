@@ -42,3 +42,8 @@ next-env.d.ts
 
 # Claude Code 로컬 설정
 .claude/
+
+# 갤러리를 내 컴퓨터에서 시험할 때 쌓이는 사진
+.data/
+# 환경변수 예시 파일은 올립니다 (값은 비워 둠)
+!.env.example

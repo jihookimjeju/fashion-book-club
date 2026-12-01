@@ -40,9 +40,21 @@ npm run dev      # http://localhost:3000
 1. **사진찍기**: 휴대폰은 카메라가 바로 열립니다. 표지 대표 색 5개를 뽑아요 (`lib/palette.ts`).
 2. **책 읽기**: 책 제목, 읽기 타이머, 오늘의 한 문장.
 3. **옷 바꿔 입기**: 표지 색으로 옷을 칠하고 아이템을 골라 입힙니다.
-4. **뽐내기**: 인증 카드(1080×1350 PNG)를 만들어 저장 · 공유합니다 (`lib/cardCanvas.ts`).
+4. **패션 그리기**: 노트의 ‘오늘의 패션을 그려주세요’처럼 캐릭터 위에 손가락 · 마우스로 직접 그립니다 (`lib/drawing.ts`, `components/try/StepDraw.tsx`). 그린 선은 곱하기로 겹쳐 원본 선이 비쳐 보이고, 인증 카드 · 티셔츠 시안 · 갤러리에도 그대로 들어갑니다.
+5. **뽐내기**: 인증 카드(1080×1350 PNG)를 만들어 저장 · 공유합니다 (`lib/cardCanvas.ts`).
 
 사진과 글은 기기 안에서만 다루고 서버로 보내지 않습니다.
+
+## 갤러리 (이 사이트에 바로 저장)
+
+‘나도 패션독서 해보기 → 뽐내기’에서 만든 인증 카드 · 티셔츠 시안을 **갤러리에 저장**하면 바로 공개됩니다.
+별명은 선택(비우면 ‘익명의 패독모’), 공개 동의는 필수. 사진은 올리기 전에 줄이고 위치 정보를 지웁니다.
+
+- 저장소: `.env.local` 에 Supabase 값이 있으면 Supabase, 없으면 내 컴퓨터의 `.data/` (시험용)
+- Supabase 준비: 새 프로젝트를 만들고 SQL Editor 에서 `docs/supabase.sql` 실행 → `.env.example` 을 보고 `.env.local` 에 값 넣기
+- 운영진 화면: `/admin` 에서 `ADMIN_TOKEN` 으로 들어가 사진 숨기기 · 다시 공개 · 지우기
+- 서버 주소: `GET/POST /api/gallery`, `GET/DELETE /api/gallery/:id`(올린 사람), `GET /api/gallery/image/:id`, `/api/admin/gallery`(운영진)
+- 배포 서버(Vercel 등)에서는 `.data/` 가 지워지므로 **꼭 Supabase 를 연결**하세요.
 
 ## 글꼴
 

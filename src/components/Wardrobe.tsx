@@ -28,13 +28,13 @@ export default function Wardrobe() {
   }
 
   return (
-    <section id="wardrobe" className="border-b-2 border-ink bg-lime">
+    <section id="wardrobe" className="border-b-2 border-ink bg-paper">
       <div className="mx-auto max-w-6xl px-4 py-14">
         <h2 className="font-display text-4xl">{COPY.wardrobeTitle}</h2>
         <p className="mt-2">{COPY.wardrobeBody}</p>
 
         <div className="mt-8 grid items-start gap-8 md:grid-cols-[minmax(0,340px)_1fr]">
-          <div className="flex flex-col items-center rounded-[var(--radius)] border-2 border-ink bg-white p-4">
+          <div className="flex flex-col items-center sketch bg-white p-4">
             <Character outfit={outfit} className="w-full max-w-[300px]" />
             <p className="mt-3 text-center text-sm font-bold" aria-live="polite">
               {describeOutfit(outfit)}
@@ -57,7 +57,7 @@ export default function Wardrobe() {
                         title={it.why}
                         onClick={() => pick(it.id)}
                         className={`rounded-full border-2 border-ink px-4 py-2 text-sm font-bold transition ${
-                          on ? "bg-ink text-lime" : "bg-white hover:bg-paper"
+                          on ? "bg-ink text-yellow" : "bg-white hover:bg-paper"
                         }`}
                       >
                         {it.name}
@@ -69,7 +69,7 @@ export default function Wardrobe() {
             ))}
 
             <div className="flex flex-wrap gap-2 border-t-2 border-ink/20 pt-5">
-              <button type="button" onClick={() => setOutfit(randomOutfit())} className="rounded-full bg-blue px-5 py-3 font-bold text-white hover:opacity-90">
+              <button type="button" onClick={() => setOutfit(randomOutfit())} className="rounded-full bg-ink px-5 py-3 font-bold text-yellow hover:opacity-90">
                 🎲 {COPY.shuffle}
               </button>
               <button type="button" onClick={() => setOutfit(EMPTY_OUTFIT)} className="rounded-full border-2 border-ink bg-white px-5 py-3 font-bold hover:bg-paper">

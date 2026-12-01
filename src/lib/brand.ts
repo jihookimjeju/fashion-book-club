@@ -25,6 +25,27 @@ export const NOTICE = {
   cta: "신청하기",
 } as const;
 
+// 패션독서노트 (보내 주신 표지 · 내지 PDF 기준)
+// shopUrl 에 구매 페이지 주소를 넣으면 '구매하러 가기' 버튼이 그 주소로 바뀝니다.
+// 비워 두면 인스타그램 DM 으로 구매 문의를 받는다고 안내합니다.
+export const NOTE = {
+  name: "패션독서노트",
+  // 구매처: 카페덕자 (오프라인). 온라인 주소가 생기면 shopUrl 에 넣어 주세요.
+  shopPlace: "카페덕자",
+  // 카페덕자 인스타그램 주소 (예: https://www.instagram.com/아이디/). 비워 두면 링크를 숨깁니다.
+  shopInstagram: "https://www.instagram.com/cafe_deokja/",
+  shopUrl: "",
+  intro: "책과 관련된 옷, 평소에 입지 못했던 옷을 입고 나가 한 장, 한 줄만 읽어도 돼요. 그리고 이 노트에 기록해 보세요.",
+  pages: [
+    { src: "/note/page-intro.jpg", title: "들어가기 전", body: "패션독서란? 어떻게 쓰면 좋을까요?" },
+    { src: "/note/page-example.jpg", title: "오늘의 패션 그리기", body: "활동지 친구에게 오늘 입은 옷과 패션책을 그려 넣어요." },
+    { src: "/note/page-record.jpg", title: "기록 페이지", body: "날짜 · 패션책 · 오늘 내 패션의 포인트 · 이 책에 대해서 · 메모" },
+    { src: "/note/page-mission.jpg", title: "MISSION", body: "책 사이에 식물 꽂기, 패션독서템 그리기, 표지 예쁜 책 그리기" },
+    { src: "/note/page-shelf.jpg", title: "나의 책꽂이", body: "이제까지 만난 패션책들을 책꽂이에 꽂아 봐요." },
+    { src: "/note/page-books.jpg", title: "노란 쉼표 페이지", body: "웃는 책들이 가득한 노란 페이지" },
+  ],
+} as const;
+
 export const ACTIVITIES = [
   {
     key: "read",

@@ -19,18 +19,22 @@
 :root {
   --heading-family: "Munrae", var(--font-body), cursive;
   --text-family: var(--font-body), system-ui, sans-serif;
-  --lime: #c4f25a;
-  --blue: #2f5bff;
-  --coral: #ff8a65;
+  /* 패션독서노트에서 가져온 색: 흰 종이 · 검은 펜 · 노트 노랑, 그리고 아주 조금의 분홍 · 책꽂이 갈색 */
+  --yellow: #fcca3f;
+  --pink: #c8509b;
+  --brown: #8c5a2b;
+  /* 큰 배경용 연두: 봄 새싹 같은 연두 (형광 라임보다 부드럽게) */
+  --green: #c6e27a;
   --ink: #161616;
-  --paper: #fffdf5;
+  --paper: #fffef9;
   --radius: 22px;
 }
 
 @theme inline {
-  --color-lime: var(--lime);
-  --color-blue: var(--blue);
-  --color-coral: var(--coral);
+  --color-yellow: var(--yellow);
+  --color-pink: var(--pink);
+  --color-brown: var(--brown);
+  --color-green: var(--green);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --font-sans: var(--text-family);
@@ -46,6 +50,28 @@ body {
   color: var(--ink);
   font-family: var(--text-family);
   word-break: keep-all;
+}
+
+/* 노트의 손그림 테두리처럼 살짝 삐뚤빼뚤한 모서리 */
+.sketch {
+  border: 2.5px solid var(--ink);
+  border-radius: 22px 30px 24px 28px / 28px 22px 30px 24px;
+}
+
+/* 큰 구역 배경: 무늬 없이 연두 단색 */
+.books-bg {
+  background: var(--green);
+}
+
+/* 노트의 MISSION 표시처럼 검은 타원 이름표 */
+.badge {
+  display: inline-block;
+  border-radius: 999px / 70%;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.15em 1em;
+  font-family: var(--heading-family);
+  letter-spacing: 0.04em;
 }
 
 /* 옷을 갈아입을 때 살짝 튀어나오듯 */

@@ -34,8 +34,8 @@ export default function StepRead(p: Props) {
 
       {/* 참고 템플릿의 큰 숫자 카드처럼 */}
       <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-        <div className="rounded-[var(--radius)] bg-blue p-5 text-white">
-          <p className="text-sm text-white/80">읽은 시간</p>
+        <div className="sketch bg-ink p-5 text-paper">
+          <p className="text-sm text-paper/70">읽은 시간</p>
           <p className="font-display text-6xl tabular-nums" aria-live="off">
             {formatTimer(p.seconds)}
           </p>
@@ -44,7 +44,7 @@ export default function StepRead(p: Props) {
           </p>
         </div>
         <div className="flex gap-2 sm:flex-col">
-          <button type="button" onClick={p.onToggle} className="flex-1 rounded-[var(--radius)] bg-lime px-5 py-3 font-bold text-ink">
+          <button type="button" onClick={p.onToggle} className="flex-1 rounded-[var(--radius)] bg-yellow px-5 py-3 font-bold text-ink">
             {p.running ? "⏸ 잠깐 멈춤" : p.seconds ? "▶ 이어 읽기" : "▶ 읽기 시작"}
           </button>
           <button type="button" onClick={p.onReset} className="flex-1 rounded-[var(--radius)] border-2 border-ink bg-white px-5 py-3 text-sm font-bold">
@@ -66,7 +66,7 @@ export default function StepRead(p: Props) {
         <span className="block text-right text-xs font-normal text-ink/50">{p.sentence.length} / 120</span>
       </label>
 
-      <button type="button" onClick={p.onNext} className="mt-3 rounded-full bg-blue px-5 py-2 font-bold text-white">
+      <button type="button" onClick={p.onNext} className="mt-3 rounded-full bg-ink px-5 py-2 font-bold text-yellow">
         다음: 옷 바꿔 입기 →
       </button>
     </div>

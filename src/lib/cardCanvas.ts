@@ -7,7 +7,8 @@ import { formatTimer, todayLabel, wrapText } from "@/lib/proof";
 export const CARD_W = 1080;
 export const CARD_H = 1350;
 
-const LIME = "#c4f25a";
+// 패션독서노트의 노랑
+const LIME = "#fcca3f";
 const INK = "#161616";
 const PAPER = "#fffdf5";
 
@@ -48,15 +49,20 @@ export function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderin
 
 /**
  * 화면의 캐릭터(root 안의 그림들)를 화면과 같은 순서로 겹쳐 한 장으로 만듭니다.
- * 1) 몸 안쪽 흰색 → 2) 원본 선 그림(곱하기) → 3) 몸 모양으로 자른 옷(곱하기) → 4) 모자 · 소품
+ * 1) 몸 안쪽 흰색 → 2) 원본 선 그림(곱하기) → 3) 몸 모양으로 자른 옷(곱하기) → 4) 직접 그린 선(곱하기) → 5) 모자 · 소품
  */
 export async function renderCharacter(root: HTMLElement, baseSrc: string, maskUrl: string, scale = 0.5) {
   const w = Math.round(ART_W * scale);
   const h = Math.round(ART_H * scale);
   const [out, ctx] = canvas(w, h);
   const [mask, base] = await Promise.all([loadImage(maskUrl), loadImage(baseSrc)]);
-  const svgs = [...root.querySelectorAll("svg")];
-  const [fit, over] = await Promise.all(svgs.map(svgToImage));
+  const layer = (name: string) => root.querySelector<SVGSVGElement>(`svg[data-layer="${name}"]`);
+  const [fit, draw, over] = await Promise.all(
+    ["fit", "draw", "over"].map((n) => {
+      const el = layer(n);
+      return el ? svgToImage(el) : Promise.resolve(null);
+    }),
+  );
 
   ctx.drawImage(mask, 0, 0, w, h);
   ctx.globalCompositeOperation = "source-in";
@@ -66,7 +72,7 @@ export async function renderCharacter(root: HTMLElement, baseSrc: string, maskUr
   ctx.globalCompositeOperation = "multiply";
   ctx.drawImage(base, 0, 0, w, h);
 
-  if (fit && svgs.length > 1) {
+  if (fit) {
     const [clothes, cctx] = canvas(w, h);
     cctx.drawImage(fit, 0, 0, w, h);
     cctx.globalCompositeOperation = "destination-in";
@@ -74,9 +80,11 @@ export async function renderCharacter(root: HTMLElement, baseSrc: string, maskUr
     ctx.drawImage(clothes, 0, 0);
   }
 
+  // 직접 그린 선 (곱하기)
+  if (draw) ctx.drawImage(draw, 0, 0, w, h);
+
   ctx.globalCompositeOperation = "source-over";
-  const top = svgs.length > 1 ? over : fit;
-  if (top) ctx.drawImage(top, 0, 0, w, h);
+  if (over) ctx.drawImage(over, 0, 0, w, h);
   return out;
 }
 

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Character from "@/components/Character";
+import StepDraw from "@/components/try/StepDraw";
 import StepDress from "@/components/try/StepDress";
 import StepPhoto from "@/components/try/StepPhoto";
 import StepRead from "@/components/try/StepRead";
@@ -11,16 +12,18 @@ import { useBookPhoto } from "@/hooks/useBookPhoto";
 import { characterSnapshot, pageFonts, useCanvasExport } from "@/hooks/useCanvasExport";
 import { useTimer } from "@/hooks/useTimer";
 import { drawProofCard } from "@/lib/cardCanvas";
+import type { Stroke } from "@/lib/drawing";
 import { formatTimer, proofFileName } from "@/lib/proof";
 import { teeFileName } from "@/lib/tee";
 import { drawTeeMockup } from "@/lib/teeCanvas";
-import { LOOKS, describeOutfit, tintFromPalette, toggleItem, type Outfit } from "@/lib/wardrobe";
+import { EMPTY_OUTFIT, LOOKS, describeOutfit, tintFromPalette, toggleItem, type Outfit } from "@/lib/wardrobe";
 
-// 활동 순서: 책을 찍고 → 읽고 → 입고 → 뽐내기
+// 활동 순서: 책을 찍고 → 읽고 → 입고 → 직접 그리고 → 뽐내기
 const STEPS = [
   { key: "photo", emoji: "📸", label: "사진찍기" },
   { key: "read", emoji: "📖", label: "책 읽기" },
   { key: "dress", emoji: "👕", label: "옷 바꿔 입기" },
+  { key: "draw", emoji: "🖍️", label: "패션 그리기" },
   { key: "show", emoji: "✨", label: "뽐내기" },
 ] as const;
 
@@ -35,6 +38,7 @@ export default function TryIt() {
   const [sentence, setSentence] = useState("");
   const [outfit, setOutfit] = useState<Outfit>(LOOKS[0].outfit);
   const [useCover, setUseCover] = useState(true);
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
   const characterRef = useRef<HTMLDivElement>(null);
 
   const palette = book.photo?.palette ?? [];
@@ -42,13 +46,13 @@ export default function TryIt() {
   const go = (i: number) => setStep(Math.max(0, Math.min(STEPS.length - 1, i)));
 
   return (
-    <section id="try" className="border-b-2 border-ink bg-blue text-white">
+    <section id="try" className="border-b-2 border-ink bg-green text-ink">
       <div className="mx-auto max-w-6xl px-4 py-14">
-        <p className="inline-block rounded-full bg-lime px-3 py-1 text-sm font-bold text-ink">직접 해 보기</p>
+        <p className="badge text-sm">직접 해 보기</p>
         <h2 className="mt-3 font-display text-5xl">나도 패션독서 해보기</h2>
-        <p className="mt-2 text-white/85">내 책 사진 한 장으로 책 읽기 · 뽐내기 · 사진찍기 · 옷 바꿔 입기를 지금 바로.</p>
+        <p className="mt-2 text-ink/80">내 책 사진 한 장으로 책 읽기 · 사진찍기 · 옷 바꿔 입기 · 직접 그리기 · 뽐내기를 지금 바로.</p>
 
-        <ol className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-4" role="tablist" aria-label="체험 단계">
+        <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5" role="tablist" aria-label="체험 단계">
           {STEPS.map((s, i) => (
             <li key={s.key}>
               <button
@@ -57,10 +61,10 @@ export default function TryIt() {
                 aria-selected={step === i}
                 onClick={() => go(i)}
                 className={`flex w-full items-center gap-2 rounded-[var(--radius)] border-2 px-4 py-3 text-left font-bold ${
-                  step === i ? "border-ink bg-lime text-ink" : "border-white/40 bg-white/10 text-white hover:bg-white/20"
+                  step === i ? "border-ink bg-ink text-yellow" : "border-ink bg-white text-ink hover:bg-paper"
                 }`}
               >
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm text-lime">{i + 1}</span>
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yellow text-sm text-ink">{i + 1}</span>
                 <span>
                   {s.emoji} {s.label}
                 </span>
@@ -70,7 +74,7 @@ export default function TryIt() {
         </ol>
 
         <div className="mt-5 grid items-start gap-5 md:grid-cols-[1.25fr_1fr]">
-          <div className="rounded-[var(--radius)] border-2 border-ink bg-white p-5 text-ink md:p-7" role="tabpanel">
+          <div className="sketch bg-white p-5 text-ink md:p-7" role="tabpanel">
             {step === 0 && (
               <StepPhoto photo={book.photo} status={book.status} onChoose={book.choose} onClear={book.clear} onNext={() => go(1)} />
             )}
@@ -99,11 +103,25 @@ export default function TryIt() {
               />
             )}
             {step === 3 && (
+              <StepDraw
+                outfit={outfit}
+                tint={tint}
+                palette={palette}
+                strokes={strokes}
+                onStrokes={setStrokes}
+                onUndress={() => setOutfit(EMPTY_OUTFIT)}
+                onNext={() => go(4)}
+              />
+            )}
+            {step === 4 && (
               <StepShow
                 status={card.status}
                 url={card.url}
                 fileName={card.fileName}
                 onShare={card.share}
+                blob={card.blob}
+                book={title}
+                caption={sentence}
                 onMake={() =>
                   card.make(async () =>
                     drawProofCard({
@@ -120,13 +138,15 @@ export default function TryIt() {
                 }
               />
             )}
-            {step === 3 && (
+            {step === 4 && (
               <TeeMockup
                 palette={palette}
                 status={tee.status}
                 url={tee.url}
                 fileName={tee.fileName}
                 onShare={tee.share}
+                blob={tee.blob}
+                book={title}
                 onMake={(shirt) =>
                   tee.make(async () =>
                     drawTeeMockup({
@@ -142,7 +162,7 @@ export default function TryIt() {
           </div>
 
           {/* 오른쪽: 지금까지 만든 '오늘의 나' 미리보기 */}
-          <aside className="rounded-[var(--radius)] border-2 border-ink bg-lime p-4 text-ink" aria-label="미리보기">
+          <aside className="sketch bg-paper p-4 text-ink" aria-label="미리보기">
             <div className="grid grid-cols-2 items-end gap-3">
               <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded-2xl border-2 border-ink bg-paper">
                 {book.photo ? (
@@ -152,7 +172,7 @@ export default function TryIt() {
                   <span className="p-3 text-center text-sm text-ink/60">내 책 사진이 여기에</span>
                 )}
               </div>
-              <Character outfit={outfit} tint={tint} rootRef={characterRef} className="w-full" />
+              <Character outfit={outfit} tint={tint} strokes={strokes} rootRef={characterRef} className="w-full" />
             </div>
             <div className="mt-3 rounded-2xl border-2 border-ink bg-white p-3">
               <p className="font-display text-2xl">『{title.trim() || "오늘 읽은 책"}』</p>

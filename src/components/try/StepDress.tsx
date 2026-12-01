@@ -52,7 +52,7 @@ export default function StepDress(p: Props) {
                 title={it.why}
                 onClick={() => p.onPick(it.id)}
                 className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-bold ${
-                  p.outfit[slot] === it.id ? "bg-ink text-lime" : "bg-white"
+                  p.outfit[slot] === it.id ? "bg-ink text-yellow" : "bg-white"
                 }`}
               >
                 {it.name}
@@ -76,8 +76,8 @@ export default function StepDress(p: Props) {
         ))}
       </div>
 
-      <button type="button" onClick={p.onNext} className="mt-5 rounded-full bg-blue px-5 py-2 font-bold text-white">
-        다음: 뽐내기 →
+      <button type="button" onClick={p.onNext} className="mt-5 rounded-full bg-ink px-5 py-2 font-bold text-yellow">
+        다음: 패션 그리기 →
       </button>
     </div>
   );

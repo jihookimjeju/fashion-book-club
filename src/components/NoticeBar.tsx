@@ -21,7 +21,7 @@ export default function NoticeBar() {
       href={LINKS.apply}
       target="_blank"
       rel="noreferrer"
-      className="block overflow-hidden bg-ink py-2 text-sm font-bold text-lime"
+      className="block overflow-hidden bg-ink py-2 text-sm font-bold text-yellow"
       aria-label={`${NOTICE.text} (${dday}) ${NOTICE.cta}`}
     >
       <div className="marquee flex w-max gap-16 whitespace-nowrap" aria-hidden>

@@ -97,6 +97,22 @@ export const POSTS: Post[] = [
   },
 ];
 
+// 인스타그램 하이라이트(스토리 모음). 스토리는 사이트에 붙일 수 없어 바로가기로만 보여 줍니다.
+// featured: 활동 기록 맨 앞에 크게 보여 줄 것
+export type Highlight = { id: string; title: string; featured?: boolean };
+
+export const HIGHLIGHTS: Highlight[] = [
+  { id: "17901969150577646", title: "패션독서파티", featured: true },
+  { id: "18098040155621308", title: "파티 준비중" },
+  { id: "18097455017141148", title: "패거리" },
+  { id: "18108308522166843", title: "제주독서대전" },
+  { id: "18115276061272732", title: "패션독서노트" },
+];
+
+export function highlightUrl(h: Pick<Highlight, "id">): string {
+  return `https://www.instagram.com/stories/highlights/${h.id}/`;
+}
+
 export function postUrl(post: Pick<Post, "id" | "kind">): string {
   return `https://www.instagram.com/${post.kind}/${post.id}/`;
 }

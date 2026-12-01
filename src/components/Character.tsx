@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { ART_H, ART_W, FitLayer, OverLayer, makeIds } from "@/components/clothes";
 import { useBodyMask } from "@/hooks/useBodyMask";
+import { strokePath, type Stroke } from "@/lib/drawing";
 import type { Outfit, Tint } from "@/lib/wardrobe";
 
 // 활동지 원본 캐릭터 그림. 바꾸고 싶으면 이 파일을 같은 이름으로 덮어쓰면 됩니다.
@@ -13,6 +14,8 @@ export const BOOK_CENTER: Array<[number, number]> = [[780, 880]];
 type Props = {
   outfit: Outfit;
   tint?: Tint;
+  /** 직접 그린 선 (원본 좌표) */
+  strokes?: Stroke[];
   className?: string;
   /** 인증 카드를 만들 때 이 안의 그림(svg)을 그대로 옮겨 그립니다. */
   rootRef?: React.Ref<HTMLDivElement>;
@@ -23,7 +26,7 @@ type Props = {
  * 주의: 이 요소나 부모에 transform · opacity 를 주면 '곱하기' 합성이 끊겨
  * 흰 배경이 네모로 보일 수 있어요.
  */
-export default function Character({ outfit, tint, className = "", rootRef }: Props) {
+export default function Character({ outfit, tint, strokes = [], className = "", rootRef }: Props) {
   const ids = makeIds(useId());
   const mask = useBodyMask(CHARACTER_SRC, BOOK_CENTER);
   const outfitKey = [...Object.values(outfit), ...Object.values(tint ?? {})].join("-");
@@ -71,6 +74,7 @@ export default function Character({ outfit, tint, className = "", rootRef }: Pro
           key={`fit-${outfitKey}`}
           viewBox={`0 0 ${ART_W} ${ART_H}`}
           preserveAspectRatio="none"
+          data-layer="fit"
           className="dress-in absolute inset-0 h-full w-full"
           style={{ ...maskStyle, mixBlendMode: "multiply" }}
           aria-hidden
@@ -79,7 +83,24 @@ export default function Character({ outfit, tint, className = "", rootRef }: Pro
         </svg>
       )}
 
+      {/* 직접 그린 선: 곱하기로 겹쳐 원본 선이 위로 비쳐 보여요 (색연필로 칠한 느낌) */}
+      {strokes.length > 0 && (
+        <svg
+          data-layer="draw"
+          viewBox={`0 0 ${ART_W} ${ART_H}`}
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full"
+          style={{ mixBlendMode: "multiply" }}
+          aria-hidden
+        >
+          {strokes.map((s, i) => (
+            <path key={i} d={strokePath(s.points)} stroke={s.color} strokeWidth={s.size} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          ))}
+        </svg>
+      )}
+
       <svg
+        data-layer="over"
         key={`over-${outfitKey}`}
         viewBox={`0 0 ${ART_W} ${ART_H}`}
         preserveAspectRatio="none"
