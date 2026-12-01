@@ -12,7 +12,7 @@ type Props = {
   onNext: () => void;
 };
 
-/** 3. 옷 바꿔 입기: 표지 색으로 칠하고, 아이템을 골라 입히기 */
+/** 3. 패션 입기: 표지 색으로 칠하고, 아이템을 골라 입히기 */
 export default function StepDress(p: Props) {
   return (
     <div>

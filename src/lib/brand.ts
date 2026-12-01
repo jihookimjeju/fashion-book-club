@@ -68,7 +68,7 @@ export const ACTIVITIES = [
   {
     key: "dress",
     emoji: "👕",
-    title: "옷 바꿔 입기",
+    title: "패션 입기",
     body: "책 속 장면, 표지 색, 주인공의 옷차림. 책에서 고른 패션 아이템으로 오늘의 나를 갈아입혀요.",
   },
 ] as const;

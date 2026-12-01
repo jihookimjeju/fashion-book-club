@@ -22,7 +22,7 @@ import { EMPTY_OUTFIT, LOOKS, describeOutfit, tintFromPalette, toggleItem, type 
 const STEPS = [
   { key: "photo", emoji: "📸", label: "사진찍기" },
   { key: "read", emoji: "📖", label: "책 읽기" },
-  { key: "dress", emoji: "👕", label: "옷 바꿔 입기" },
+  { key: "dress", emoji: "👕", label: "패션 입기" },
   { key: "draw", emoji: "🖍️", label: "패션 그리기" },
   { key: "show", emoji: "✨", label: "뽐내기" },
 ] as const;
@@ -50,7 +50,7 @@ export default function TryIt() {
       <div className="mx-auto max-w-6xl px-4 py-14">
         <p className="badge text-sm">직접 해 보기</p>
         <h2 className="mt-3 font-display text-5xl">나도 패션독서 해보기</h2>
-        <p className="mt-2 text-ink/80">내 책 사진 한 장으로 책 읽기 · 사진찍기 · 옷 바꿔 입기 · 직접 그리기 · 뽐내기를 지금 바로.</p>
+        <p className="mt-2 text-ink/80">내 책 사진 한 장으로 책 읽기 · 사진찍기 · 패션 입기 · 직접 그리기 · 뽐내기를 지금 바로.</p>
 
         <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5" role="tablist" aria-label="체험 단계">
           {STEPS.map((s, i) => (

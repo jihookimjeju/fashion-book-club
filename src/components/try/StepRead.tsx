@@ -67,7 +67,7 @@ export default function StepRead(p: Props) {
       </label>
 
       <button type="button" onClick={p.onNext} className="mt-3 rounded-full bg-ink px-5 py-2 font-bold text-yellow">
-        다음: 옷 바꿔 입기 →
+        다음: 패션 입기 →
       </button>
     </div>
   );
