@@ -133,8 +133,8 @@ export async function drawProofCard(data: CardData): Promise<HTMLCanvasElement> 
   const [card, ctx] = canvas(CARD_W, CARD_H);
   const { display, body } = data.fonts;
 
-  // 바탕과 머리띠
-  ctx.fillStyle = LIME;
+  // 바탕은 흰 종이, 머리띠는 검정 (노랑은 글씨 · 강조에만)
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, CARD_W, CARD_H);
   ctx.fillStyle = INK;
   ctx.fillRect(0, 0, CARD_W, 120);
