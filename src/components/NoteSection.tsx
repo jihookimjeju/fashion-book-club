@@ -14,15 +14,9 @@ export default function NoteSection() {
     <section id="note" className="border-b-2 border-ink bg-paper">
       <div className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,400px)_1fr]">
-          {/* 표지 + 책 친구 */}
-          <div className="relative mx-auto w-[min(80vw,360px)]">
+          {/* 표지 */}
+          <div className="mx-auto w-[min(80vw,360px)]">
             <img src="/note/cover.jpg" alt="패션독서노트 표지 — FASHION BOOK NOTE" className="sketch w-full -rotate-2 bg-white shadow-[6px_8px_0_var(--ink)]" />
-            <img
-              src="/note/mascot.jpg"
-              alt=""
-              aria-hidden
-              className="absolute -bottom-16 -right-14 w-[38%] rotate-6 mix-blend-multiply"
-            />
           </div>
 
           <div>
@@ -39,8 +33,10 @@ export default function NoteSection() {
                 </li>
               ))}
             </ul>
-            {/* 구매처 */}
-            <div className="sketch mt-6 inline-flex flex-wrap items-center gap-3 bg-yellow px-5 py-3">
+            {/* 구매처: 노트 뒤표지의 책 친구가 옆에서 안내해요 (표지에 겹치지 않게 따로 세웠어요) */}
+            <div className="mt-6 flex items-end gap-2">
+              <img src="/note/mascot.jpg" alt="" aria-hidden className="w-20 shrink-0 mix-blend-multiply sm:w-24" />
+            <div className="sketch mb-2 inline-flex flex-wrap items-center gap-3 bg-yellow px-5 py-3">
               <span className="badge text-xs">구매처</span>
               <span className="font-display text-2xl">{NOTE.shopPlace}</span>
               <span className="text-sm">에서 만나 볼 수 있어요</span>
@@ -49,6 +45,7 @@ export default function NoteSection() {
                   카페덕자 인스타그램 →
                 </a>
               )}
+            </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <a
