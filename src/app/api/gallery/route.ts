@@ -2,7 +2,7 @@
 // 저장하면 바로 갤러리에 공개됩니다. 이상한 사진은 운영진 화면(/admin)에서 숨길 수 있어요.
 import { NextResponse } from "next/server";
 import { ANON, LIMITS, RateLimiter, cleanText, detectImageType, validateSubmission } from "@/lib/galleryRules";
-import { getStore, hashToken, newIds, toPublic } from "@/lib/server/galleryStore";
+import { getStore, hashToken, newIds, storeKind, toPublic } from "@/lib/server/galleryStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +20,10 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  // 배포 서버(Vercel)에는 파일을 오래 저장할 수 없어서, Supabase 를 잇기 전에는 저장을 잠시 막아 둡니다.
+  if (process.env.VERCEL && storeKind() === "local") {
+    return NextResponse.json({ error: "갤러리 저장은 곧 열려요! 지금은 카드를 내 기기에 저장해 주세요." }, { status: 503 });
+  }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!limiter.allow(ip)) {
     return NextResponse.json({ error: "조금 뒤에 다시 올려 주세요." }, { status: 429 });
