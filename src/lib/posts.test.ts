@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HIGHLIGHTS, POSTS, allTags, highlightUrl, filterByTag, formatDate, postUrl, sortByLatest } from "./posts";
+import { POSTS, allTags, filterByTag, formatDate, postUrl, sortByLatest } from "./posts";
 
 describe("활동 기록", () => {
   it("게시물 주소를 만든다", () => {
@@ -26,11 +26,6 @@ describe("활동 기록", () => {
     expect(filterByTag(POSTS, "패거리").every((p) => p.tags.includes("패거리"))).toBe(true);
     expect(filterByTag(POSTS, null)).toHaveLength(POSTS.length);
     expect(filterByTag(POSTS, "없는태그")).toHaveLength(0);
-  });
-
-  it("하이라이트 바로가기 주소를 만들고, 패션독서파티가 맨 앞이다", () => {
-    expect(highlightUrl({ id: "1" })).toBe("https://www.instagram.com/stories/highlights/1/");
-    expect(HIGHLIGHTS[0]).toMatchObject({ title: "패션독서파티", featured: true });
   });
 
   it("게시물 id 는 겹치지 않고 날짜 모양이 맞다", () => {

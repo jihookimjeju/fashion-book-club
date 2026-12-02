@@ -37,8 +37,10 @@ function Top({ id, ids, color }: { id: string | null; ids: Ids; color?: string }
     case "tee": {
       // 실제 패션독서모임 티셔츠: 노란 바탕에 손글씨 "Fashion BOOK CLUB."
       const base = color ?? "#f7c948";
-      const ink = textOn(base) === "#ffffff" ? "#fff4ec" : "#1d1d1d";
-      const print = { fill: ink, fontSize: 42, fontWeight: 700, letterSpacing: 6, style: { fontFamily: "var(--font-display), cursive" } };
+      // 사진 옷감(url(...))을 입힌 경우엔 글씨를 검정으로
+      const ink = base.startsWith("#") && textOn(base) === "#ffffff" ? "#fff4ec" : "#1d1d1d";
+      // textLength 로 글씨 폭을 가슴 너비에 딱 맞춥니다. 글꼴이 달라져도 팔 · 옷 밖으로 나가지 않아요.
+      const print = { fill: ink, fontSize: 36, fontWeight: 700, lengthAdjust: "spacingAndGlyphs" as const, style: { fontFamily: "var(--font-display), cursive" } };
       return (
         <g mask={`url(#${ids.noForearm})`}>
           <path d={TEE} fill={base} />
@@ -46,19 +48,22 @@ function Top({ id, ids, color }: { id: string | null; ids: Ids; color?: string }
           <path d="M425,992 L548,992" {...line} />
           <path d="M890,962 L1010,955" {...line} />
           <path d="M548,1268 L915,1268" {...line} />
-          <text x="625" y="1178" transform="rotate(-4 625 1178)" {...print}>
-            Fashion
-          </text>
-          <text x="660" y="1236" transform="rotate(-4 660 1236)" {...print}>
-            BOOK CLUB.
-          </text>
+          {/* 팔뚝 아래 가슴판(대략 x 590~880) 안에서만 보이게 잘라 둡니다 */}
+          <g clipPath={`url(#${ids.chest})`}>
+            <text x="610" y="1180" textLength={150} transform="rotate(-4 610 1180)" {...print}>
+              Fashion
+            </text>
+            <text x="630" y="1236" textLength={220} transform="rotate(-4 630 1236)" {...print}>
+              BOOK CLUB.
+            </text>
+          </g>
         </g>
       );
     }
     case "stripe":
       return (
         <g mask={`url(#${ids.noHand})`}>
-          <path d={LONG(1285)} fill={`url(#${ids.stripe})`} />
+          <path d={LONG(1285)} fill={isPattern(color) ? color : `url(#${ids.stripe})`} />
           <path d={NECK} {...line} />
           <path d="M703,970 L752,1036" {...line} />
           <path d="M905,1248 L1008,1242" {...line} />
@@ -126,7 +131,7 @@ function Bottom({ id, ids, color }: { id: string | null; ids: Ids; color?: strin
     case "slacks":
       return (
         <g>
-          <path d={PANTS(1645)} fill={`url(#${ids.check})`} />
+          <path d={PANTS(1645)} fill={isPattern(color) ? color : `url(#${ids.check})`} />
           <path d="M548,1262 L915,1262" {...line} />
           <path d="M735,1268 L735,1322" {...line} />
           <path d="M628,1370 L630,1638 M832,1370 L830,1638" {...line} strokeWidth={5} />
@@ -162,7 +167,12 @@ function Shoes({ id, color }: { id: string | null; color?: string }) {
   }
 }
 
-type Ids = { noForearm: string; noHand: string; stripe: string; check: string; wobble: string };
+type Ids = { noForearm: string; noHand: string; stripe: string; check: string; wobble: string; chest: string; fabTop: string; fabBottom: string };
+
+/** 사진으로 찍은 내 옷감 (data URL). 있으면 색 대신 이 사진을 옷에 입힙니다. */
+export type Fabric = { top?: string; bottom?: string };
+
+const isPattern = (fill?: string) => Boolean(fill && fill.startsWith("url("));
 
 export function makeIds(prefix: string): Ids {
   const p = prefix.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -172,12 +182,18 @@ export function makeIds(prefix: string): Ids {
     stripe: `${p}-stripe`,
     check: `${p}-check`,
     wobble: `${p}-wobble`,
+    chest: `${p}-chest`,
+    fabTop: `${p}-fabTop`,
+    fabBottom: `${p}-fabBottom`,
   };
 }
 
 /** 몸에 맞춰 잘라 낼 옷 (상의·하의·신발). 그리는 순서: 신발 → 하의 → 상의 */
-export function FitLayer({ outfit, ids, tint = {} }: { outfit: Outfit; ids: Ids; tint?: Tint }) {
-  const check = tint.bottom ?? "#cfc6b8";
+export function FitLayer({ outfit, ids, tint = {}, fabric = {} }: { outfit: Outfit; ids: Ids; tint?: Tint; fabric?: Fabric }) {
+  const check = tint.bottom && !isPattern(tint.bottom) ? tint.bottom : "#cfc6b8";
+  // 옷감 사진이 있으면 색보다 먼저 씁니다.
+  const top = fabric.top ? `url(#${ids.fabTop})` : tint.top;
+  const bottom = fabric.bottom ? `url(#${ids.fabBottom})` : tint.bottom;
   return (
     <>
       <defs>
@@ -189,9 +205,24 @@ export function FitLayer({ outfit, ids, tint = {} }: { outfit: Outfit; ids: Ids;
           <rect width={ART_W} height={ART_H} fill="white" />
           <path d={HAND_L} fill="black" />
         </mask>
+        {/* 티셔츠 글씨가 보일 가슴판 (팔뚝 아래, 몸통 안) */}
+        <clipPath id={ids.chest}>
+          <path d="M585,1125 L890,1050 L900,1262 L585,1262 Z" />
+        </clipPath>
+        {/* 내 옷감 사진: 옷 전체를 덮도록 한 장을 크게 깝니다 */}
+        {fabric.top && (
+          <pattern id={ids.fabTop} patternUnits="userSpaceOnUse" x="370" y="735" width="720" height="580">
+            <image href={fabric.top} x="0" y="0" width="720" height="580" preserveAspectRatio="xMidYMid slice" />
+          </pattern>
+        )}
+        {fabric.bottom && (
+          <pattern id={ids.fabBottom} patternUnits="userSpaceOnUse" x="370" y="1250" width="720" height="420">
+            <image href={fabric.bottom} x="0" y="0" width="720" height="420" preserveAspectRatio="xMidYMid slice" />
+          </pattern>
+        )}
         <pattern id={ids.stripe} width="80" height="80" patternUnits="userSpaceOnUse">
           <rect width="80" height="80" fill="#f7f3ea" />
-          <rect y="44" width="80" height="26" fill={tint.top ?? "#5b74c9"} />
+          <rect y="44" width="80" height="26" fill={tint.top && !isPattern(tint.top) ? tint.top : "#5b74c9"} />
         </pattern>
         <pattern id={ids.check} width="90" height="90" patternUnits="userSpaceOnUse">
           <rect width="90" height="90" fill={check} />
@@ -200,8 +231,8 @@ export function FitLayer({ outfit, ids, tint = {} }: { outfit: Outfit; ids: Ids;
         </pattern>
       </defs>
       <Shoes id={outfit.shoes} color={tint.shoes} />
-      <Bottom id={outfit.bottom} ids={ids} color={tint.bottom} />
-      <Top id={outfit.top} ids={ids} color={tint.top} />
+      <Bottom id={outfit.bottom} ids={ids} color={bottom} />
+      <Top id={outfit.top} ids={ids} color={top} />
     </>
   );
 }

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useInstagramEmbed } from "@/hooks/useInstagramEmbed";
 import { COPY, LINKS } from "@/lib/brand";
-import { HIGHLIGHTS, POSTS, allTags, filterByTag, highlightUrl, formatDate, postUrl, sortByLatest, type Post } from "@/lib/posts";
+import { POSTS, allTags, filterByTag, formatDate, postUrl, sortByLatest, type Post } from "@/lib/posts";
 
 const FIRST_COUNT = 3;
 
@@ -61,37 +61,6 @@ export default function ActivityLog() {
           <a href={LINKS.instagram} target="_blank" rel="noreferrer" className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-yellow">
             @fashion_bookclub →
           </a>
-        </div>
-
-        {/* 인스타그램 하이라이트 바로가기 (스토리는 사이트에 붙일 수 없어 링크로) */}
-        <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1.2fr)_2fr]">
-          {HIGHLIGHTS.filter((h) => h.featured).map((h) => (
-            <a
-              key={h.id}
-              href={highlightUrl(h)}
-              target="_blank"
-              rel="noreferrer"
-              className="sketch flex items-center justify-between gap-3 bg-yellow px-5 py-4 hover:opacity-90"
-            >
-              <span>
-                <span className="badge text-xs">HIGHLIGHT</span>
-                <span className="mt-2 block font-display text-3xl">{h.title}</span>
-                <span className="text-sm">인스타그램 하이라이트에서 파티 이야기를 볼 수 있어요</span>
-              </span>
-              <span className="text-2xl" aria-hidden>
-                →
-              </span>
-            </a>
-          ))}
-          <ul className="flex flex-wrap content-center gap-2">
-            {HIGHLIGHTS.filter((h) => !h.featured).map((h) => (
-              <li key={h.id}>
-                <a href={highlightUrl(h)} target="_blank" rel="noreferrer" className="inline-block rounded-full border-2 border-ink bg-white px-4 py-2 text-sm font-bold hover:bg-yellow">
-                  ◎ {h.title}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="태그로 거르기">

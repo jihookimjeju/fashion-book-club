@@ -2,13 +2,14 @@
 
 import { useRef, useState } from "react";
 import Character from "@/components/Character";
-import { ART_H, ART_W } from "@/components/clothes";
+import { ART_H, ART_W, type Fabric } from "@/components/clothes";
 import { ERASER, PEN_COLORS, PEN_SIZES, addPoint, hasDrawing, toArtPoint, undo, type Stroke } from "@/lib/drawing";
 import type { Outfit, Tint } from "@/lib/wardrobe";
 
 type Props = {
   outfit: Outfit;
   tint?: Tint;
+  fabric?: Fabric;
   palette: string[];
   strokes: Stroke[];
   onStrokes: (s: Stroke[]) => void;
@@ -17,7 +18,7 @@ type Props = {
 };
 
 /** 4. 패션 그리기: 패션독서노트의 '오늘의 패션을 그려주세요'처럼 캐릭터 위에 직접 그리기 */
-export default function StepDraw({ outfit, tint, palette, strokes, onStrokes, onUndress, onNext }: Props) {
+export default function StepDraw({ outfit, tint, fabric, palette, strokes, onStrokes, onUndress, onNext }: Props) {
   const [color, setColor] = useState<string>(PEN_COLORS[0]);
   const [size, setSize] = useState<number>(PEN_SIZES[1].size);
   const [draft, setDraft] = useState<Stroke | null>(null);
@@ -53,7 +54,7 @@ export default function StepDraw({ outfit, tint, palette, strokes, onStrokes, on
       <div className="mt-5 grid items-start gap-5 sm:grid-cols-[minmax(0,260px)_1fr]">
         {/* 그리는 곳: 캐릭터 위에 투명한 판을 '옆에' 겹쳐 둡니다 (부모로 감싸면 곱하기 합성이 끊겨요) */}
         <div className="relative mx-auto w-full max-w-[260px] rounded-2xl border-2 border-ink bg-white">
-          <Character outfit={outfit} tint={tint} strokes={draft ? [...strokes, draft] : strokes} className="w-full" />
+          <Character outfit={outfit} tint={tint} fabric={fabric} strokes={draft ? [...strokes, draft] : strokes} className="w-full" />
           <div
             ref={surface}
             role="img"

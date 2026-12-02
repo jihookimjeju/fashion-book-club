@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { ART_H, ART_W, FitLayer, OverLayer, makeIds } from "@/components/clothes";
+import { ART_H, ART_W, FitLayer, OverLayer, makeIds, type Fabric } from "@/components/clothes";
 import { useBodyMask } from "@/hooks/useBodyMask";
 import { strokePath, type Stroke } from "@/lib/drawing";
 import type { Outfit, Tint } from "@/lib/wardrobe";
@@ -16,6 +16,8 @@ type Props = {
   tint?: Tint;
   /** 직접 그린 선 (원본 좌표) */
   strokes?: Stroke[];
+  /** 사진으로 찍은 내 옷감 */
+  fabric?: Fabric;
   className?: string;
   /** 인증 카드를 만들 때 이 안의 그림(svg)을 그대로 옮겨 그립니다. */
   rootRef?: React.Ref<HTMLDivElement>;
@@ -26,7 +28,7 @@ type Props = {
  * 주의: 이 요소나 부모에 transform · opacity 를 주면 '곱하기' 합성이 끊겨
  * 흰 배경이 네모로 보일 수 있어요.
  */
-export default function Character({ outfit, tint, strokes = [], className = "", rootRef }: Props) {
+export default function Character({ outfit, tint, strokes = [], fabric, className = "", rootRef }: Props) {
   const ids = makeIds(useId());
   const mask = useBodyMask(CHARACTER_SRC, BOOK_CENTER);
   const outfitKey = [...Object.values(outfit), ...Object.values(tint ?? {})].join("-");
@@ -79,7 +81,7 @@ export default function Character({ outfit, tint, strokes = [], className = "", 
           style={{ ...maskStyle, mixBlendMode: "multiply" }}
           aria-hidden
         >
-          <FitLayer outfit={outfit} ids={ids} tint={tint} />
+          <FitLayer outfit={outfit} ids={ids} tint={tint} fabric={fabric} />
         </svg>
       )}
 

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Character from "@/components/Character";
+import type { Fabric } from "@/components/clothes";
 import StepDraw from "@/components/try/StepDraw";
 import StepDress from "@/components/try/StepDress";
 import StepPhoto from "@/components/try/StepPhoto";
@@ -13,7 +14,9 @@ import { characterSnapshot, pageFonts, useCanvasExport } from "@/hooks/useCanvas
 import { useTimer } from "@/hooks/useTimer";
 import { drawProofCard } from "@/lib/cardCanvas";
 import type { Stroke } from "@/lib/drawing";
+import { FABRIC_ASPECT } from "@/lib/fabric";
 import { formatTimer, proofFileName } from "@/lib/proof";
+import { fabricFromFile } from "@/lib/resizeImage";
 import { teeFileName } from "@/lib/tee";
 import { drawTeeMockup } from "@/lib/teeCanvas";
 import { EMPTY_OUTFIT, LOOKS, describeOutfit, tintFromPalette, toggleItem, type Outfit } from "@/lib/wardrobe";
@@ -39,7 +42,27 @@ export default function TryIt() {
   const [outfit, setOutfit] = useState<Outfit>(LOOKS[0].outfit);
   const [useCover, setUseCover] = useState(true);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [fabric, setFabric] = useState<Fabric>({});
   const characterRef = useRef<HTMLDivElement>(null);
+
+  // 내 옷 사진 → 옷감. 그 칸에 입은 옷이 없으면 기본 옷(티셔츠 · 청바지)을 먼저 입혀 줍니다.
+  async function changeFabric(slot: "top" | "bottom", file: File | null) {
+    if (!file) {
+      setFabric((f) => {
+        const next = { ...f };
+        delete next[slot];
+        return next;
+      });
+      return;
+    }
+    try {
+      const url = await fabricFromFile(file, FABRIC_ASPECT[slot]);
+      setFabric((f) => ({ ...f, [slot]: url }));
+      setOutfit((o) => (o[slot] ? o : { ...o, [slot]: slot === "top" ? "tee" : "jeans" }));
+    } catch {
+      alert("사진을 읽지 못했어요. 다른 사진으로 해 볼까요?");
+    }
+  }
 
   const palette = book.photo?.palette ?? [];
   const tint = useCover ? tintFromPalette(palette) : undefined;
@@ -99,6 +122,8 @@ export default function TryIt() {
                 onPick={(id) => setOutfit((o) => toggleItem(o, id))}
                 onLook={setOutfit}
                 onUseCover={setUseCover}
+                fabric={fabric}
+                onFabric={changeFabric}
                 onNext={() => go(3)}
               />
             )}
@@ -106,6 +131,7 @@ export default function TryIt() {
               <StepDraw
                 outfit={outfit}
                 tint={tint}
+                fabric={fabric}
                 palette={palette}
                 strokes={strokes}
                 onStrokes={setStrokes}
@@ -172,7 +198,7 @@ export default function TryIt() {
                   <span className="p-3 text-center text-sm text-ink/60">내 책 사진이 여기에</span>
                 )}
               </div>
-              <Character outfit={outfit} tint={tint} strokes={strokes} rootRef={characterRef} className="w-full" />
+              <Character outfit={outfit} tint={tint} strokes={strokes} fabric={fabric} rootRef={characterRef} className="w-full" />
             </div>
             <div className="mt-3 rounded-2xl border-2 border-ink bg-white p-3">
               <p className="font-display text-2xl">『{title.trim() || "오늘 읽은 책"}』</p>
