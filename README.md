@@ -45,6 +45,14 @@ npm run dev      # http://localhost:3000
 
 사진과 글은 기기 안에서만 다루고 서버로 보내지 않습니다.
 
+## 배포
+
+- 사이트: https://fashion-book-club.vercel.app (Vercel 프로젝트 `fashion-book-club`, GitHub `master` 에 푸시하면 자동 배포)
+- 데이터베이스: Vercel Storage 에서 만든 Supabase `fashion-bookclub` (무료 플랜, 미국 동부). 연결 키(`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` 등)는 Vercel 이 환경변수로 자동으로 넣어 줍니다.
+- 표 · 사진 폴더는 `docs/supabase.sql` 을 Supabase SQL Editor 에서 한 번 실행해 만들었습니다.
+- 연결 확인: https://fashion-book-club.vercel.app/api/status (`storage: "supabase"`, `table: "ok"`, `bucket: "ok"` 이면 정상)
+- 운영진 화면 `/admin` 을 쓰려면 Vercel 환경변수에 `ADMIN_TOKEN`(12자 이상)을 직접 넣어 주세요.
+
 ## 갤러리 (이 사이트에 바로 저장)
 
 ‘나도 패션독서 해보기 → 뽐내기’에서 만든 인증 카드 · 티셔츠 시안을 **갤러리에 저장**하면 바로 공개됩니다.
